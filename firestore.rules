@@ -1,0 +1,120 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidHandle(handle) {
+      return handle is string && handle.size() >= 3 && handle.size() <= 20 && handle.matches('^[a-z0-9_]+$');
+    }
+
+    function isValidUserProfile(data) {
+      return isValidHandle(data.handle) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+        data.displayNameLower is string && data.displayNameLower.size() >= 1 && data.displayNameLower.size() <= 40 &&
+        data.motto is string && data.motto.size() <= 120 &&
+        data.avatarPreset is string && data.avatarPreset.size() >= 1 && data.avatarPreset.size() <= 40 &&
+        data.heartCount is int && data.heartCount >= 0 && data.heartCount <= 10000000;
+    }
+
+    function isValidFollow(data) {
+      return isValidId(data.targetUid) &&
+        isValidHandle(data.targetHandle) &&
+        data.targetDisplayName is string && data.targetDisplayName.size() >= 1 && data.targetDisplayName.size() <= 40 &&
+        data.targetAvatarPreset is string && data.targetAvatarPreset.size() >= 1 && data.targetAvatarPreset.size() <= 40;
+    }
+
+    // Public discovery-safe user profiles (zero PII: no email, no phone, no private fields)
+    match /users/{uid} {
+      allow get: if isSignedIn() && isValidId(uid);
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+        isValidId(uid) &&
+        request.auth.uid == uid &&
+        incoming().keys().hasAll(['handle', 'displayName', 'displayNameLower', 'motto', 'avatarPreset', 'heartCount', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['handle', 'displayName', 'displayNameLower', 'motto', 'avatarPreset', 'heartCount', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming()) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        existsAfter(/databases/$(database)/documents/handles/$(incoming().handle)) &&
+        getAfter(/databases/$(database)/documents/handles/$(incoming().handle)).data.ownerUid == request.auth.uid;
+
+      allow update: if isSignedIn() &&
+        isValidId(uid) &&
+        request.auth.uid == uid &&
+        isValidUserProfile(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['handle', 'displayName', 'displayNameLower', 'motto', 'avatarPreset', 'heartCount', 'updatedAt']) &&
+        (
+          incoming().handle == existing().handle ||
+          (
+            existsAfter(/databases/$(database)/documents/handles/$(incoming().handle)) &&
+            getAfter(/databases/$(database)/documents/handles/$(incoming().handle)).data.ownerUid == request.auth.uid
+          )
+        );
+
+      allow delete: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
+
+      // Owner-scoped friend / following list
+      match /following/{targetUid} {
+        allow get: if isSignedIn() && isValidId(uid) && isValidId(targetUid) && request.auth.uid == uid;
+        allow list: if isSignedIn() && request.auth.uid == uid;
+
+        allow create: if isSignedIn() &&
+          isValidId(uid) &&
+          isValidId(targetUid) &&
+          request.auth.uid == uid &&
+          targetUid != uid &&
+          incoming().keys().hasAll(['targetUid', 'targetHandle', 'targetDisplayName', 'targetAvatarPreset', 'createdAt']) &&
+          incoming().keys().hasOnly(['targetUid', 'targetHandle', 'targetDisplayName', 'targetAvatarPreset', 'createdAt']) &&
+          incoming().targetUid == targetUid &&
+          isValidFollow(incoming()) &&
+          incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+          exists(/databases/$(database)/documents/users/$(targetUid));
+
+        allow update: if false;
+
+        allow delete: if isSignedIn() && isValidId(uid) && isValidId(targetUid) && request.auth.uid == uid;
+      }
+    }
+
+    // Global unique @handle registry (claimed atomically with /users/{uid})
+    match /handles/{handleLower} {
+      allow get: if isSignedIn() && isValidHandle(handleLower);
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+        isValidHandle(handleLower) &&
+        !exists(/databases/$(database)/documents/handles/$(handleLower)) &&
+        incoming().keys().hasAll(['ownerUid', 'createdAt']) &&
+        incoming().keys().hasOnly(['ownerUid', 'createdAt']) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time;
+
+      allow update: if false;
+
+      allow delete: if isSignedIn() && isValidHandle(handleLower) && existing().ownerUid == request.auth.uid;
+    }
+  }
+}

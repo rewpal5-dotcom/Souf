@@ -1,0 +1,121 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public discovery-safe user profile without PII (email/phone excluded).",
+      "type": "object",
+      "properties": {
+        "handle": {
+          "type": "string",
+          "description": "Unique lowercase handle without leading @ (3-20 chars, [a-z0-9_])."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name in Sanskrit or Unicode (1-40 chars)."
+        },
+        "displayNameLower": {
+          "type": "string",
+          "description": "Lowercase display name used for prefix search."
+        },
+        "motto": {
+          "type": "string",
+          "description": "Short status shloka or bio (0-120 chars)."
+        },
+        "avatarPreset": {
+          "type": "string",
+          "description": "Curated local avatar identifier key."
+        },
+        "heartCount": {
+          "type": "integer",
+          "description": "Profile appreciation heart count."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "handle",
+        "displayName",
+        "displayNameLower",
+        "motto",
+        "avatarPreset",
+        "heartCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HandleClaim": {
+      "title": "HandleClaim",
+      "description": "Registry entry guaranteeing global uniqueness of each @handle.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the handle owner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Claim timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["ownerUid", "createdAt"]
+    },
+    "FollowingEntry": {
+      "title": "FollowingEntry",
+      "description": "Owner-scoped friend/follow relationship record.",
+      "type": "object",
+      "properties": {
+        "targetUid": {
+          "type": "string",
+          "description": "Firebase UID of the followed/friended user."
+        },
+        "targetHandle": {
+          "type": "string",
+          "description": "Snapshot handle of the followed user."
+        },
+        "targetDisplayName": {
+          "type": "string",
+          "description": "Snapshot display name of the followed user."
+        },
+        "targetAvatarPreset": {
+          "type": "string",
+          "description": "Snapshot avatar preset of the followed user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Relationship creation timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "targetUid",
+        "targetHandle",
+        "targetDisplayName",
+        "targetAvatarPreset",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public discovery-safe user profile documents keyed by Firebase Auth UID."
+    },
+    "/handles/{handleLower}": {
+      "schema": { "$ref": "#/entities/HandleClaim" },
+      "description": "Atomic unique handle reservation documents keyed by lowercase handle."
+    },
+    "/users/{uid}/following/{targetUid}": {
+      "schema": { "$ref": "#/entities/FollowingEntry" },
+      "description": "Private friend/following list scoped strictly to the owning user."
+    }
+  }
+}

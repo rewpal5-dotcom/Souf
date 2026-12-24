@@ -1,0 +1,6 @@
+{
+  "name": "संवादः",
+  "description": "प्रौढसंस्कृतभाषायां निर्मितं संवाद-सामाजिक-अनुप्रयोगम्।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

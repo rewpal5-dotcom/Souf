@@ -1,0 +1,37 @@
+<resources>
+    <string name="app_name">संवादः</string>
+    <string name="tab_friends">मित्राणि</string>
+    <string name="tab_chats">संलापाः</string>
+    <string name="tab_now">इदानीम्</string>
+    <string name="tab_gifts">उपहारः</string>
+    <string name="tab_more">अधिकम्</string>
+    <string name="cd_search">अन्वेषणम्</string>
+    <string name="cd_add_friend">मित्रयोजनम्</string>
+    <string name="cd_settings">व्यवस्था</string>
+    <string name="cd_back">प्रतिगमनम्</string>
+    <string name="cd_close">समापनम्</string>
+    <string name="cd_more_options">अधिकविकल्पाः</string>
+    <string name="cd_call">दूरभाषणम्</string>
+    <string name="cd_menu">सूची</string>
+    <string name="cd_new_chat">नूतनसंलापः</string>
+    <string name="cd_send">प्रेषणम्</string>
+    <string name="cd_attach">संयोजनम्</string>
+    <string name="cd_emoji">भावचिह्नम्</string>
+    <string name="cd_like">प्रियम्</string>
+    <string name="cd_comment">टिप्पणी</string>
+    <string name="cd_share">साझेदारी</string>
+    <string name="cd_bookmark">चिह्नितम्</string>
+    <string name="cd_play_pause">वादनं वा विरामः</string>
+    <string name="cd_rewind">पञ्चक्षणप्रतिगमनम्</string>
+    <string name="cd_forward">पञ्चक्षणअग्रगमनम्</string>
+    <string name="cd_mute">ध्वनिनिरोधः</string>
+    <string name="cd_speaker">उच्चध्वनिः</string>
+    <string name="cd_hangup">संलापसमाप्तिः</string>
+    <string name="cd_video">चलच्चित्रसंलापः</string>
+    <string name="cd_ai_summary">संवादसारः</string>
+    <string name="cd_delete">विलोपः</string>
+    <string name="cd_sound">ध्वनिः</string>
+    <string name="cd_profile_avatar">प्रोफ़ाइल-चित्रम्</string>
+    <string name="cd_post_image">लेखचित्रम्</string>
+    <string name="cd_gift">उपहारः</string>
+</resources>
